@@ -136,7 +136,7 @@ const PaymentStatus = () => {
   );
 };
 
-function Badge({ kind, spin = true }: { kind: 'processing' | 'success' | 'failed'; spin?: boolean }) {
+export function Badge({ kind, spin = true }: { kind: 'processing' | 'success' | 'failed'; spin?: boolean }) {
   if (kind === 'processing')
     return (
       <div className="grid size-16 place-items-center rounded-full bg-[#D0EA50]/30">

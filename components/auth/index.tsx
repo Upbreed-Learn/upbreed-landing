@@ -4,6 +4,7 @@ import SignupDialog from './signup';
 import ForgotPasswordDialog from './fogot-password';
 import ResetPassword from './reset-password';
 import VerifyDialog from './verify';
+import SetPasswordDialog from './set-password';
 import { Suspense } from 'react';
 
 const AuthPages = () => {
@@ -12,6 +13,7 @@ const AuthPages = () => {
   return (
     <Suspense>
       <LoginDialog />
+      <SetPasswordDialog />
       <SignupDialog onStartTimer={handleStartTimer} />
       <ForgotPasswordDialog onStartTimer={handleStartTimer} />
       <ResetPassword

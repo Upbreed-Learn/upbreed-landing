@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { BuyBox } from '@/components/course-buy';
 
 type Lesson = CourseDetailsData['videos'][number];
 
@@ -37,6 +38,7 @@ const About = (props: { id: string }) => {
   const [, setAuth] = useQueryState('auth');
   const [autoPlay, setAutoPlay] = useQueryState('play');
   const [notice, setNotice] = useState(false);
+  const [buying, setBuying] = useState(false);
   const queryClient = useQueryClient();
   const { data: tokenData } = useGetToken();
   const token = tokenData?.data.token;
@@ -69,11 +71,14 @@ const About = (props: { id: string }) => {
   const handleRetry = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.courses.byId(id) });
   };
+  const forSale = Boolean(details?.sale && !details.sale.owned && !details.canWatch && details.sale.prices.length);
 
   // The API only sends a player link for lessons this person may watch.
   const choose = (lesson: Lesson) => {
     if (!lesson.embedUrl) {
-      if (!token) setAuth('login');
+      // Courses sold on their own: anyone can buy, signed in or not.
+      if (forSale) setBuying(true);
+      else if (!token) setAuth('login');
       else setNotice(true);
       return;
     }
@@ -171,6 +176,9 @@ const About = (props: { id: string }) => {
                 </div>
               </div>
 
+              {forSale && details.sale && (
+                <BuyBox courseId={id} title={details.title} sale={details.sale} signedIn={!!token} open={buying} setOpen={setBuying} />
+              )}
               {!!token && (
                 <div className="flex max-w-md flex-col gap-1.5">
                   <div className="flex justify-between text-xs font-semibold text-[#3A3A3A]">

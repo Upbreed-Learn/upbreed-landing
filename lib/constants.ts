@@ -100,6 +100,15 @@ export interface CourseData {
   totalVideos: number;
   createdAt?: string;
 }
+export type SalePrice = {
+  currency: 'NGN' | 'USD';
+  amount: number;
+  regularAmount: number;
+  earlyBird: boolean;
+  earlyBirdEndsAt: string | null;
+};
+export type CourseSale = { prices: SalePrice[]; defaultCurrency: 'NGN' | 'USD' | null; owned: boolean };
+
 export interface CourseDetailsData extends Omit<CourseData, 'categories'> {
   videos: {
     id: number;
@@ -120,6 +129,10 @@ export interface CourseDetailsData extends Omit<CourseData, 'categories'> {
   reviewCount?: number;
   canReview?: boolean;
   avgRatings?: number | null;
+  /** Whether this person may watch every lesson. */
+  canWatch?: boolean;
+  /** Set for courses sold on their own. */
+  sale?: CourseSale | null;
   categories: Omit<
     Category['category'][],
     'createdAt' | 'updatedAt' | 'deletedAt'
