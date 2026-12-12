@@ -26,22 +26,22 @@ export function CreateNav() {
   const signedIn = useSignedIn();
   const [, setAuth] = useQueryState('auth');
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E3E8E0] bg-[#F6F7F3]/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/8 bg-[#06160C]/92 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <Link href={href('/')} className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/email/logo-dark.png" alt="upbreed" className="h-7 w-auto" />
+          <img src="/email/logo.png" alt="upbreed" className="h-6 w-auto sm:h-7" />
           <span className="rounded-full bg-[#D0EA50] px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#00230F] uppercase">Create</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm font-semibold sm:gap-3">
-          <Link href={href('/')} className="rounded-full px-3 py-2 hover:bg-[#E9EEE4]">
+          <Link href={href('/')} className="rounded-full px-3 py-2 hover:bg-white/10 max-sm:hidden">
             Explore
           </Link>
-          <Link href={href('/studio')} className="rounded-full px-3 py-2 hover:bg-[#E9EEE4]">
+          <Link href={href('/studio')} className="rounded-full px-3 py-2 hover:bg-white/10">
             Studio
           </Link>
           {!signedIn && (
-            <button onClick={() => setAuth('login')} className="cursor-pointer rounded-full bg-[#00230F] px-4 py-2 text-[#D0EA50]">
+            <button onClick={() => setAuth('login')} className="cursor-pointer rounded-full bg-[#D0EA50] px-4 py-2 whitespace-nowrap text-[#00230F]">
               Sign in
             </button>
           )}

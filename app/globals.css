@@ -255,3 +255,12 @@
 .ub-gallery-dots { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.6rem; }
 .ub-gallery-dots button { width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: #c8c8c8; cursor: pointer; }
 .ub-gallery-dots button[aria-current='true'] { background: #305b43; width: 1.2rem; }
+
+/* Upbreed Create */
+.font-display {
+  font-family: 'Trap', Arial, sans-serif;
+}
+@keyframes ub-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

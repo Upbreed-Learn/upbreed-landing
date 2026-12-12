@@ -54,7 +54,7 @@ export default function Studio() {
 function Onboarding({ feePercent }: { feePercent: number }) {
   const qc = useQueryClient();
   const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
+  const [slug, setSlug] = useState(() => (typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('page') ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '')));
   const [bio, setBio] = useState('');
   const [agree, setAgree] = useState(false);
   const create = useMutation({
