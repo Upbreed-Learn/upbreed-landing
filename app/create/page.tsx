@@ -1,19 +1,16 @@
 'use client';
 
 import { money, useCreateHref } from '@/components/create/chrome';
-import { Grain, Pill, Stripes, Window } from '@/components/create/look';
+import { Stripes, Window } from '@/components/create/look';
 import { CourseTile, type ShopCourse } from '@/components/create/tiles';
 import { https } from '@/lib/https';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 const FEE = 20; // Upbreed's share of each sale, in percent
 const KEEP = 100 - FEE;
 const HOLD_DAYS = 14;
-
-const TOPICS = ['Photography', 'Design', 'Music production', 'Bookkeeping', 'Fashion', 'Coding', 'Cooking', 'Languages', 'Film', 'Marketing', 'Fitness', 'Writing'];
 
 export default function Explore() {
   const href = useCreateHref();
@@ -22,16 +19,19 @@ export default function Explore() {
   return (
     <div className="overflow-x-clip">
       <Hero />
-      <Facts />
-      <Calculator />
-      <HowItWorks />
-      <BeforeAfter />
+      <WhoFor />
+      <Steps />
+      <Receipt />
+      <Students />
 
-      <section id="courses" className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-24">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Courses from our creators</h2>
-          <Link href={href('/rules')} className="text-sm font-semibold text-[#305B43] hover:underline">
-            How we review courses →
+      <section id="courses" className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-28">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#00230F]/10 pb-5">
+          <div>
+            <p className="text-xs font-bold tracking-[0.25em] text-[#305B43] uppercase">On sale now</p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">New on Upbreed Create</h2>
+          </div>
+          <Link href={href('/rules')} className="text-sm font-semibold text-[#305B43] underline-offset-4 hover:underline">
+            What we look for in a course
           </Link>
         </div>
         {shop.isPending ? (
@@ -39,11 +39,13 @@ export default function Explore() {
         ) : shop.isError ? (
           <p className="text-[#B42318]">Could not load courses.</p>
         ) : !shop.data.length ? (
-          <div className="rounded-3xl bg-white p-10 text-center ring-1 ring-[#E3E8E0]">
-            <p className="text-lg font-semibold">The first courses are on their way.</p>
-            <p className="mt-1 text-[#5E6B63]">Be one of the first creators on Upbreed Create.</p>
-            <Link href={href('/studio')} className="mt-5 inline-block rounded-full bg-[#00230F] px-6 py-3 font-semibold text-[#D0EA50]">
-              Start creating
+          <div className="flex flex-col items-start gap-4 rounded-3xl border border-dashed border-[#00230F]/20 p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-lg font-semibold">This shelf is still empty.</p>
+              <p className="mt-1 text-[#5E6B63]">The first creators are filming now. Yours could be the first course people see here.</p>
+            </div>
+            <Link href={href('/studio')} className="shrink-0 rounded-full bg-[#00230F] px-6 py-3 font-semibold text-[#D0EA50]">
+              Start your course
             </Link>
           </div>
         ) : (
@@ -56,77 +58,146 @@ export default function Explore() {
       </section>
 
       <Faq />
-      <FinalCta />
+      <Closing />
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- hero */
 
-function ClaimPage({ dark }: { dark?: boolean }) {
+function Hero() {
   const href = useCreateHref();
-  const router = useRouter();
-  const [name, setName] = useState('');
-  const go = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(`${href('/studio')}${name ? `?page=${encodeURIComponent(name)}` : ''}`);
-  };
   return (
-    <form onSubmit={go} className={`flex w-full max-w-xl items-center gap-1 rounded-full p-1.5 pl-5 ${dark ? 'bg-white' : 'bg-white ring-1 ring-[#00230F]/15'}`}>
-      <span className="shrink-0 text-[15px] text-[#8A938D]">
-        <span className="max-sm:hidden">create.upbreedlearn.com</span>/c/
-      </span>
-      <input
-        value={name}
-        onChange={e => setName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-        placeholder="yourname"
-        aria-label="Your page name"
-        className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[#00230F] outline-none placeholder:font-normal placeholder:text-[#B5BDB7]"
-      />
-      <button className="shrink-0 cursor-pointer rounded-full bg-[#00230F] px-4 py-3 text-sm sm:px-5 font-semibold text-[#D0EA50] transition hover:bg-[#0C3A1E]">
-        Claim your page
-      </button>
-    </form>
+    <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-20 md:grid-cols-[1.2fr_1fr] md:pt-20">
+      <div>
+        <p className="text-xs font-bold tracking-[0.25em] text-[#305B43] uppercase">Upbreed Create</p>
+        <h1 className="font-display mt-5 text-[46px] leading-[0.95] font-extrabold tracking-[-0.035em] text-[#00230F] sm:text-[64px] lg:text-[68px]">
+          Teach it once.
+          <br />
+          <span className="relative inline-block">
+            Earn from it
+            <svg aria-hidden viewBox="0 0 300 20" className="absolute -bottom-2 left-0 w-full" preserveAspectRatio="none">
+              <path d="M2 14 C 80 4, 200 4, 298 12" stroke="#D0EA50" strokeWidth="8" fill="none" strokeLinecap="round" />
+            </svg>
+          </span>
+          <br />
+          again and again.
+        </h1>
+        <p className="mt-7 max-w-md text-lg leading-relaxed text-[#3A3A3A]">
+          Record what you’re good at and put a price on it. We take care of the selling part: payments, access, receipts and the emails. You keep {KEEP}% of every sale.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href={href('/studio')} className="rounded-full bg-[#00230F] px-7 py-3.5 font-semibold text-[#D0EA50] transition hover:bg-[#0C3A1E]">
+            Start your course
+          </Link>
+          <a href="#how" className="font-semibold text-[#00230F] underline decoration-[#D0EA50] decoration-4 underline-offset-[6px]">
+            How it works
+          </a>
+        </div>
+        <ul className="mt-9 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#5E6B63]">
+          {['Free to start', 'Naira and dollar prices', 'Every course reviewed'].map(t => (
+            <li key={t} className="flex items-center gap-2">
+              <Check /> {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="relative">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[36px] rounded-tr-[120px] bg-[#00230F] sm:aspect-[5/6]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/create/studio.jpg" alt="A presenter getting ready under studio lights" className="h-full w-full object-cover object-[52%_50%]" />
+          <Stripes className="right-[-70px] bottom-[-120px] w-[300px]" opacity={0.35} />
+        </div>
+        <div className="absolute top-8 -left-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-black/5 sm:-left-10">
+          <span className="flex size-9 items-center justify-center rounded-full bg-[#F1F7E0] text-[#305B43]">
+            <Check />
+          </span>
+          <span className="text-[13px] leading-tight">
+            <b className="block">Lesson 4 uploaded</b>
+            <span className="text-[#8A938D]">Editing on your phone · 9:58</span>
+          </span>
+        </div>
+        <div className="absolute -right-3 bottom-10 rounded-2xl bg-[#D0EA50] px-5 py-4 text-[#00230F] shadow-xl sm:-right-8">
+          <p className="text-[12px] font-semibold opacity-70">New sale</p>
+          <p className="font-display text-2xl font-extrabold">+ ₦12,000</p>
+          <p className="text-[12px] opacity-70">your share of ₦15,000</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
-function Hero() {
+function Check() {
   return (
-    <section className="relative overflow-hidden bg-[#06160C] text-white">
-      <Grain />
-      <div aria-hidden className="absolute top-[-20%] left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[#D0EA50]/10 blur-[120px]" />
-      <Stripes className="right-[-160px] bottom-[-120px] w-[560px] max-sm:hidden" />
-      <Stripes className="top-[60px] left-[-220px] w-[420px] rotate-180 max-sm:hidden" opacity={0.05} />
-      <div className="relative mx-auto flex max-w-6xl flex-col items-center px-5 pt-20 pb-16 text-center sm:pt-28">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/8 px-3.5 py-1.5 text-[13px] ring-1 ring-white/12">
-          <span className="size-1.5 rounded-full bg-[#D0EA50]" /> For teachers, coaches and creators
-        </span>
-        <h1 className="font-display mt-7 max-w-4xl text-[44px] leading-[0.98] font-extrabold tracking-[-0.03em] sm:text-[84px]">
-          Turn what you know into <span className="text-[#D0EA50]">income</span>
-        </h1>
-        <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/70">
-          Build a video course, set your own price in naira and dollars, and sell it to learners across Africa and beyond. You keep {KEEP}% of every sale.
-        </p>
-        <div className="mt-9 flex w-full justify-center">
-          <ClaimPage dark />
-        </div>
-        <a href="#earn" className="mt-4 text-sm text-white/55 hover:text-white">
-          Or see what you could earn ↓
-        </a>
-      </div>
+    <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" aria-hidden>
+      <path d="M3 8.5l3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-      {/* What people teach here: a slow ribbon of topics */}
-      <div className="relative border-y border-white/8 bg-white/[0.03] py-4">
-        <div className="flex w-max animate-[ub-marquee_40s_linear_infinite] gap-3 motion-reduce:animate-none">
-          {[...TOPICS, ...TOPICS].map((t, i) => (
-            <span key={i} className="rounded-full px-4 py-1.5 text-sm whitespace-nowrap text-white/60 ring-1 ring-white/10">
-              {t}
-            </span>
+/* ---------------------------------------------------------------- who it's for */
+
+function WhoFor() {
+  const people: [string, string][] = [
+    ['Photographers and filmmakers', 'Lighting, posing, editing, gear'],
+    ['Designers and artists', 'Branding, illustration, Figma, print'],
+    ['Cooks and bakers', 'Recipes, small-chops business, cakes'],
+    ['Coaches and consultants', 'Careers, money, interviews, leadership'],
+    ['Developers and analysts', 'Code, data, spreadsheets, AI tools'],
+    ['Musicians and producers', 'Beats, mixing, songwriting, an instrument'],
+  ];
+  return (
+    <section className="bg-[#00230F] py-24 text-white">
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p className="text-xs font-bold tracking-[0.25em] text-[#D0EA50] uppercase">Who it’s for</p>
+          <h2 className="font-display mt-4 text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl">If people already ask you how you do it, you have a course.</h2>
+          <p className="mt-5 max-w-sm text-white/65">
+            You don’t need a studio or a big following. A phone, good light and something you know well is enough to start.
+          </p>
+        </div>
+        <ul className="divide-y divide-white/12 border-y border-white/12">
+          {people.map(([who, what], i) => (
+            <li key={who} className="group flex items-baseline gap-5 py-5">
+              <span className="w-7 shrink-0 text-sm text-white/35 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <span className="flex flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                <span className="font-display text-xl font-bold transition group-hover:text-[#D0EA50] sm:text-2xl">{who}</span>
+                <span className="text-sm text-white/50">{what}</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
+    </section>
+  );
+}
 
-      <div className="relative mx-auto max-w-5xl px-5 pt-14">
+/* ---------------------------------------------------------------- steps */
+
+function Steps() {
+  const steps: [string, string][] = [
+    ['Set up your page', 'Pick your name and write a line about yourself. This is the page buyers see.'],
+    ['Upload your lessons', 'Add your videos in order, a cover and a short description. It all stays a draft until you say so.'],
+    ['Send it to us', 'We watch it and check it’s clear, original and worth the price. If something needs work, we tell you exactly what.'],
+    ['Share your link', 'Once it’s live, send your course link to your audience. Every sale shows up in your studio.'],
+  ];
+  return (
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28">
+      <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
+        <h2 className="font-display text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl">From your phone to paying students, in four steps</h2>
+        <p className="text-lg text-[#3A3A3A] md:pb-2">No website to build, no payment links to send and no WhatsApp group to manage. You make the course; the studio does the rest.</p>
+      </div>
+      <ol className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-[#00230F]/10 ring-1 ring-[#00230F]/10 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([t, d], i) => (
+          <li key={t} className="flex flex-col gap-3 bg-[#F6F7F3] p-7">
+            <span className="font-display text-6xl font-extrabold text-transparent [-webkit-text-stroke:1.5px_#00230F]">{i + 1}</span>
+            <p className="mt-2 text-lg font-bold">{t}</p>
+            <p className="text-[15px] text-[#5E6B63]">{d}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-10">
         <Window url="create.upbreedlearn.com/studio">
           <StudioMock />
         </Window>
@@ -137,7 +208,7 @@ function Hero() {
 
 function StudioMock() {
   return (
-    <div className="grid gap-0 sm:grid-cols-[200px_1fr]">
+    <div className="grid sm:grid-cols-[200px_1fr]">
       <aside className="hidden flex-col gap-1 border-r border-[#EEF1EA] p-4 text-[13px] sm:flex">
         <p className="mb-2 text-[11px] font-bold tracking-widest text-[#8A938D] uppercase">Studio</p>
         {['Dashboard', 'My courses', 'Earnings', 'Profile'].map((x, i) => (
@@ -146,13 +217,13 @@ function StudioMock() {
           </span>
         ))}
       </aside>
-      <div className="flex flex-col gap-4 p-5 text-left sm:p-6">
+      <div className="flex flex-col gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold tracking-widest text-[#8A938D] uppercase">Your course</p>
             <p className="text-lg font-bold">Phone Portraits 101</p>
           </div>
-          <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-xs font-semibold text-[#7A5300]">Waiting for review</span>
+          <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-xs font-semibold text-[#7A5300]">With the Upbreed team</span>
         </div>
         <div className="grid gap-4 md:grid-cols-[1fr_220px]">
           <ol className="flex flex-col gap-2">
@@ -160,6 +231,7 @@ function StudioMock() {
               <li key={t} className="flex items-center gap-3 rounded-xl bg-[#F6F7F3] px-3 py-2.5 text-[13px]">
                 <span className="flex size-6 items-center justify-center rounded-full bg-white text-[11px] font-bold ring-1 ring-[#E3E8E0]">{i + 1}</span>
                 <span className="flex-1">{t}</span>
+                {i === 0 && <span className="rounded-full bg-[#F1F7E0] px-2 py-0.5 text-[11px] font-semibold text-[#305B43]">Free preview</span>}
                 <span className="text-[11px] text-[#8A938D]">{['3:12', '11:40', '14:05', '9:58'][i]}</span>
               </li>
             ))}
@@ -167,7 +239,7 @@ function StudioMock() {
           <div className="flex flex-col gap-2 rounded-xl bg-[#00230F] p-4 text-white">
             <p className="text-[11px] text-white/60">Price</p>
             <p className="text-2xl font-bold">₦15,000</p>
-            <p className="text-[12px] text-white/60">Early bird ₦10,000 until 31 Jan</p>
+            <p className="text-[12px] text-white/60">or $29 for buyers abroad</p>
             <p className="mt-auto rounded-lg bg-[#D0EA50] px-3 py-2 text-[12px] font-semibold text-[#00230F]">You get ₦12,000 a sale</p>
           </div>
         </div>
@@ -176,349 +248,146 @@ function StudioMock() {
   );
 }
 
-/* ---------------------------------------------------------------- facts */
+/* ---------------------------------------------------------------- the money: a receipt */
 
-function Facts() {
-  const facts: [string, string][] = [
-    [`${KEEP}%`, 'of every sale is yours'],
-    ['₦ + $', 'price in naira and dollars'],
-    [`${HOLD_DAYS} days`, 'from sale to payout'],
-    ['1 review', 'before your course goes live'],
-  ];
+function Receipt() {
+  const [price, setPrice] = useState(15000);
+  const fee = Math.round((price * FEE) / 100);
+  const [now] = useState(() => Date.now());
+  const due = new Date(now + HOLD_DAYS * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   return (
-    <section className="relative overflow-hidden bg-[#D0EA50] pt-20 pb-14 text-[#00230F]">
-      <Grain />
-      <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 sm:grid-cols-4">
-        {facts.map(([n, t]) => (
-          <div key={n}>
-            <p className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{n}</p>
-            <p className="mt-1 text-[15px] text-[#00230F]/70 italic">{t}</p>
-          </div>
-        ))}
+    <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-28 md:grid-cols-[1fr_1fr]">
+      <div className="order-2 md:order-1">
+        <div className="relative mx-auto max-w-sm -rotate-2 bg-white px-7 pt-8 pb-10 font-mono text-[14px] text-[#00230F] shadow-[0_30px_60px_-25px_rgba(0,35,15,.35)] [mask:radial-gradient(circle_7px_at_7px_100%,transparent_6.5px,#000_7px)_-7px_100%/14px_100%_repeat-x]">
+          <p className="font-display text-center text-lg font-extrabold tracking-wide">UPBREED CREATE</p>
+          <p className="text-center text-[12px] text-[#8A938D]">One sale, explained</p>
+          <div className="my-5 border-t border-dashed border-[#00230F]/25" />
+          <Row label="Student pays" value={money(price, 'NGN')} />
+          <Row label={`Upbreed (${FEE}%)`} value={`− ${money(fee, 'NGN')}`} muted />
+          <div className="my-4 border-t border-dashed border-[#00230F]/25" />
+          <Row label="You receive" value={money(price - fee, 'NGN')} big />
+          <p className="mt-5 rounded-md bg-[#F1F7E0] px-3 py-2 text-center text-[12px] text-[#305B43]">Paid to your bank on {due}</p>
+        </div>
       </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- calculator */
-
-function Stepper({ value, onChange, prefix, step, min }: { value: number; onChange: (n: number) => void; prefix?: string; step: number; min: number }) {
-  return (
-    <span className="inline-flex items-center rounded-2xl bg-[#D0EA50]/12 px-1 align-middle text-[#D0EA50] ring-1 ring-[#D0EA50]/40">
-      <button type="button" aria-label="Less" onClick={() => onChange(Math.max(min, value - step))} className="cursor-pointer px-2 text-xl text-[#D0EA50]/70 hover:text-[#D0EA50]">
-        −
-      </button>
-      <span className="min-w-[2ch] px-1 tabular-nums">
-        {prefix}
-        {value.toLocaleString('en')}
-      </span>
-      <button type="button" aria-label="More" onClick={() => onChange(value + step)} className="cursor-pointer px-2 text-xl text-[#D0EA50]/70 hover:text-[#D0EA50]">
-        +
-      </button>
-    </span>
-  );
-}
-
-function Calculator() {
-  const [cur, setCur] = useState<'NGN' | 'USD'>('NGN');
-  const [buyers, setBuyers] = useState(25);
-  const [ngn, setNgn] = useState(15000);
-  const [usd, setUsd] = useState(29);
-  const price = cur === 'NGN' ? ngn : usd;
-  const earned = Math.round(buyers * price * (KEEP / 100));
-  return (
-    <section id="earn" className="relative scroll-mt-20 overflow-hidden bg-[#06160C] py-24 text-white">
-      <Grain />
-      <div className="relative mx-auto flex max-w-4xl flex-col items-center px-5 text-center">
-        <span className="rounded-full bg-white/8 px-3.5 py-1.5 text-[13px] ring-1 ring-white/12">Earnings calculator</span>
-        <h2 className="font-display mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">What could your course earn?</h2>
-        <p className="font-display mt-8 text-2xl leading-[1.9] font-bold text-white/55 sm:text-3xl">
-          If <Stepper value={buyers} onChange={setBuyers} step={5} min={1} /> people buy your course at{' '}
-          {cur === 'NGN' ? <Stepper value={ngn} onChange={setNgn} prefix="₦" step={2500} min={1000} /> : <Stepper value={usd} onChange={setUsd} prefix="$" step={5} min={5} />} each, you
-          keep
+      <div className="order-1 md:order-2">
+        <p className="text-xs font-bold tracking-[0.25em] text-[#305B43] uppercase">The money</p>
+        <h2 className="font-display mt-4 text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl">One fee. Nothing hidden.</h2>
+        <p className="mt-5 max-w-md text-lg text-[#3A3A3A]">
+          It costs nothing to build or publish a course. When someone buys, we keep {FEE}% for payments, video hosting and support. The rest is yours, paid out {HOLD_DAYS} days after the sale.
         </p>
-        <div className="mt-6 inline-flex rounded-full bg-white/8 p-1 text-sm ring-1 ring-white/10">
-          {(['NGN', 'USD'] as const).map(c => (
-            <button key={c} onClick={() => setCur(c)} className={`cursor-pointer rounded-full px-4 py-1.5 font-semibold ${cur === c ? 'bg-white text-[#00230F]' : 'text-white/60'}`}>
-              {c}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 w-full max-w-md rounded-3xl bg-white/[0.05] px-6 py-8 ring-1 ring-white/10">
-          <p className="font-display text-5xl font-extrabold tracking-tight tabular-nums sm:text-6xl">{money(earned, cur)}</p>
-          <p className="mt-3 text-sm text-white/55">
-            After Upbreed&apos;s {FEE}% fee. Paid {HOLD_DAYS} days after each sale.
-          </p>
-        </div>
+        <label className="mt-8 block max-w-sm">
+          <span className="text-sm font-semibold">Try your own price</span>
+          <span className="mt-2 flex items-center rounded-2xl bg-white px-4 ring-1 ring-[#00230F]/15 focus-within:ring-2 focus-within:ring-[#00230F]">
+            <span className="text-lg text-[#8A938D]">₦</span>
+            <input
+              inputMode="numeric"
+              value={price ? price.toLocaleString('en') : ''}
+              onChange={e => setPrice(Math.min(10_000_000, Number(e.target.value.replace(/\D/g, '')) || 0))}
+              className="w-full bg-transparent px-2 py-3.5 text-lg font-semibold outline-none"
+              aria-label="Course price in naira"
+            />
+          </span>
+        </label>
       </div>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------- how it works: stacked cards */
-
-type Card = { title: string; line: string; points: string[]; tone: 'dark' | 'lime' | 'green'; mock: React.ReactNode };
-
-function HowItWorks() {
-  const cards: Card[] = [
-    {
-      title: 'Build your course',
-      line: 'Upload your videos, put them in order and add a cover. Everything saves as a draft until you’re ready.',
-      points: ['Upload lessons in any order', 'First lesson free as a preview', 'Edit any time'],
-      tone: 'dark',
-      mock: (
-        <Window url="create.upbreedlearn.com/studio/courses/12">
-          <div className="flex flex-col gap-2 p-5">
-            {[
-              ['Welcome and what you need', 'Free preview'],
-              ['Finding good light at home', 'Uploaded'],
-              ['Posing anyone in 5 minutes', 'Uploading 64%'],
-            ].map(([t, s], i) => (
-              <div key={t} className="flex items-center gap-3 rounded-xl bg-[#F6F7F3] px-3 py-3 text-[13px]">
-                <span className="text-[#8A938D]">⋮⋮</span>
-                <span className="flex-1 font-medium">{t}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${i === 0 ? 'bg-[#F1F7E0] text-[#305B43]' : i === 2 ? 'bg-[#EEF1EA] text-[#5E6B63]' : 'text-[#305B43]'}`}>{s}</span>
-              </div>
-            ))}
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#EEF1EA]">
-              <div className="h-full w-[64%] rounded-full bg-[#D0EA50]" />
-            </div>
-          </div>
-        </Window>
-      ),
-    },
-    {
-      title: 'Set your price',
-      line: 'Charge what your knowledge is worth, in naira and dollars, with an early-bird price for launch week.',
-      points: ['Naira and dollar prices', 'Early-bird prices that switch on a date', 'See what you get before you publish'],
-      tone: 'lime',
-      mock: (
-        <Window url="create.upbreedlearn.com/studio/courses/12">
-          <div className="grid grid-cols-2 gap-3 p-5 text-[13px]">
-            {[
-              ['Price in naira', '₦15,000'],
-              ['Price in dollars', '$29'],
-              ['Early bird', '₦10,000'],
-              ['Ends', '31 January'],
-            ].map(([l, v]) => (
-              <div key={l} className="rounded-xl bg-[#F6F7F3] p-3">
-                <p className="text-[11px] text-[#8A938D]">{l}</p>
-                <p className="mt-0.5 text-sm font-bold sm:text-base">{v}</p>
-              </div>
-            ))}
-            <p className="col-span-2 rounded-xl bg-[#00230F] px-4 py-3 font-semibold text-[#D0EA50]">You get ₦12,000 for every sale at full price</p>
-          </div>
-        </Window>
-      ),
-    },
-    {
-      title: 'We review it',
-      line: 'Our team watches every course before it goes on sale, so buyers trust what they find here. Usually within a few days.',
-      points: ['Clear notes if anything needs fixing', 'Email when you’re live', 'Your own creator page'],
-      tone: 'green',
-      mock: (
-        <Window url="create.upbreedlearn.com/studio">
-          <ol className="flex flex-col gap-0 p-5 text-[13px]">
-            {[
-              ['Sent for review', 'Mon, 9:14', true],
-              ['Reviewed by Upbreed', 'Wed, 16:02', true],
-              ['Live on Upbreed Create', 'Wed, 16:02', true],
-            ].map(([t, d, on], i) => (
-              <li key={String(t)} className="flex gap-3">
-                <span className="flex flex-col items-center">
-                  <span className={`mt-1 size-3 rounded-full ${on ? 'bg-[#D0EA50] ring-4 ring-[#F1F7E0]' : 'bg-[#E3E8E0]'}`} />
-                  {i < 2 && <span className="w-px flex-1 bg-[#E3E8E0]" />}
-                </span>
-                <span className="pb-5">
-                  <span className="block font-semibold">{t}</span>
-                  <span className="text-[#8A938D]">{d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Window>
-      ),
-    },
-    {
-      title: 'Get paid',
-      line: 'Buyers pay by card or bank transfer. They get instant access and a login email; you get your share.',
-      points: ['Card and bank transfer', 'Buyers abroad pay in dollars', `Paid out ${HOLD_DAYS} days after each sale`],
-      tone: 'dark',
-      mock: (
-        <Window url="create.upbreedlearn.com/studio">
-          <div className="grid grid-cols-3 gap-3 p-5 text-[13px]">
-            {[
-              ['Ready to pay out', '₦96,000'],
-              ['On hold', '₦36,000'],
-              ['Paid so far', '₦240,000'],
-            ].map(([l, v], i) => (
-              <div key={l} className={`rounded-xl p-3 ${i === 0 ? 'bg-[#00230F] text-white' : 'bg-[#F6F7F3]'}`}>
-                <p className={`text-[11px] ${i === 0 ? 'text-white/60' : 'text-[#8A938D]'}`}>{l}</p>
-                <p className="mt-0.5 text-sm font-bold sm:text-base">{v}</p>
-              </div>
-            ))}
-            <div className="col-span-3 flex flex-col gap-1.5">
-              {['Ada bought Phone Portraits 101', 'Kofi bought Phone Portraits 101'].map((t, i) => (
-                <p key={t} className="flex justify-between rounded-lg bg-[#F6F7F3] px-3 py-2">
-                  <span>{t}</span>
-                  <span className="font-semibold text-[#305B43]">+{i ? '$23.20' : '₦12,000'}</span>
-                </p>
-              ))}
-            </div>
-          </div>
-        </Window>
-      ),
-    },
-  ];
-
+function Row({ label, value, muted, big }: { label: string; value: string; muted?: boolean; big?: boolean }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-24">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
-          From idea to <span className="rounded-2xl bg-[#D0EA50] px-3">on sale</span>
-        </h2>
-        <p className="mt-4 text-lg text-[#3A3A3A]">Four steps, one place. No website to build and no payment links to chase.</p>
-      </div>
-      <div className="mt-14 flex flex-col">
-        {cards.map((c, i) => (
-          <StackCard key={c.title} card={c} index={i} />
-        ))}
-      </div>
-    </section>
+    <p className={`flex items-baseline justify-between gap-4 py-1 ${muted ? 'text-[#8A938D]' : ''}`}>
+      <span>{label}</span>
+      <span className={big ? 'font-display text-2xl font-extrabold' : 'font-semibold'}>{value}</span>
+    </p>
   );
 }
 
-function StackCard({ card, index }: { card: Card; index: number }) {
-  const tone = {
-    dark: 'bg-[#06160C] text-white',
-    green: 'bg-[#305B43] text-white',
-    lime: 'bg-[#D0EA50] text-[#00230F]',
-  }[card.tone];
-  const dark = card.tone !== 'lime';
-  return (
-    <article
-      className={`relative overflow-hidden rounded-[28px] ${tone} mb-6 md:sticky shadow-[0_-20px_40px_-25px_rgba(0,0,0,.35)]`}
-      style={{ top: `${88 + index * 18}px` }}
-    >
-      <Grain />
-      <Stripes className="right-[-120px] bottom-[-180px] w-[420px]" color={dark ? '#D0EA50' : '#00230F'} opacity={dark ? 0.06 : 0.08} />
-      <div className="relative grid gap-8 p-7 sm:p-10 md:grid-cols-[1.25fr_1fr] md:items-center">
-        <div className="order-2 md:order-1">{card.mock}</div>
-        <div className="order-1 flex flex-col gap-4 md:order-2">
-          <span className={`text-sm font-semibold ${dark ? 'text-[#D0EA50]' : 'text-[#305B43]'}`}>Step {index + 1}</span>
-          <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{card.title}</h3>
-          <p className={dark ? 'text-white/70' : 'text-[#00230F]/75'}>{card.line}</p>
-          <div className="mt-2 flex flex-col items-start gap-2.5">
-            {card.points.map(p => (
-              <Pill key={p} dark={dark}>
-                {p}
-              </Pill>
-            ))}
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
+/* ---------------------------------------------------------------- students */
 
-/* ---------------------------------------------------------------- before / after */
-
-function BeforeAfter() {
-  const before: [string, string, string][] = [
-    ['🏦', 'Bank transfer', 'Waiting for a screenshot, then checking your app'],
-    ['📁', 'Google Drive link', 'Shared once, forwarded to ten people'],
-    ['💬', 'WhatsApp group', 'Adding every buyer by hand'],
+function Students() {
+  const gets = [
+    ['Start before they pay', 'Your first lesson is free to watch, so people can see how you teach.'],
+    ['Pay the way they like', 'Card or bank transfer in naira, or card in dollars from abroad.'],
+    ['In straight away', 'The course unlocks the moment payment clears, with a login email to come back to.'],
+    ['Watch anywhere', 'Phone, laptop or tablet, picking up where they stopped.'],
   ];
   return (
-    <section className="relative mt-24 overflow-hidden bg-[#305B43] py-24 text-white">
-      <Grain />
-      <Stripes className="top-[-80px] left-[-180px] w-[460px] rotate-180" opacity={0.07} />
-      <div className="relative mx-auto max-w-6xl px-5">
-        <h2 className="font-display mx-auto max-w-3xl text-center text-4xl font-extrabold tracking-tight sm:text-5xl">Stop selling your course through your DMs</h2>
-
-        <p className="font-display mt-14 text-2xl font-bold">The usual way</p>
-        <div className="mt-5 grid gap-4 rounded-[28px] bg-black/15 p-4 sm:grid-cols-3 sm:p-6">
-          {before.map(([icon, t, d], i) => (
-            <div key={t} className={`rounded-2xl bg-[#06160C] p-5 ${['-rotate-2', 'rotate-1', '-rotate-1'][i]}`}>
-              <p className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-white/8 text-lg">{icon}</span>
-                <span className="font-semibold">{t}</span>
-              </p>
-              <p className="mt-3 text-sm text-white/60">{d}</p>
+    <section className="mt-28 bg-[#E9EFDC]">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 md:grid-cols-[1.1fr_1fr]">
+        <div className="relative">
+          <div className="overflow-hidden rounded-3xl bg-[#00230F] shadow-[0_30px_60px_-25px_rgba(0,35,15,.45)]">
+            <div className="relative aspect-video">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/create/lesson.jpg" alt="An instructor speaking to camera" className="h-full w-full object-cover" />
+              <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/70 to-transparent px-5 pt-10 pb-4 text-white">
+                <span className="flex size-9 items-center justify-center rounded-full bg-white/20 backdrop-blur">
+                  <svg viewBox="0 0 16 16" className="ml-0.5 size-3.5" fill="currentColor" aria-hidden>
+                    <path d="M4 2.5v11l9-5.5z" />
+                  </svg>
+                </span>
+                <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
+                  <span className="block h-full w-[38%] rounded-full bg-[#D0EA50]" />
+                </span>
+                <span className="text-xs tabular-nums">4:27 / 11:40</span>
+              </div>
             </div>
-          ))}
-        </div>
-
-        <p className="font-display mt-14 text-2xl font-bold">With Upbreed Create</p>
-        <div className="mt-5 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
-          <div className="rounded-3xl bg-[#F6F7F3] p-5 text-[#00230F]">
-            <p className="font-display text-lg font-bold">Buyer pays</p>
-            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-              <span className="flex size-9 items-center justify-center rounded-full bg-[#F1F7E0] text-xs font-bold">AO</span>
-              <span className="text-[13px]">
-                <b>Ada paid ₦15,000</b>
-                <br />
-                <span className="text-[#8A938D]">by bank transfer</span>
+            <div className="flex items-center justify-between px-5 py-4 text-white">
+              <span>
+                <span className="block text-[12px] text-white/50">Lesson 2 of 4</span>
+                <span className="font-semibold">Finding good light at home</span>
               </span>
-            </div>
-            <p className="mt-4 rounded-xl bg-[#F1F7E0] px-3 py-2 text-[13px] font-medium text-[#305B43]">✓ Payment checked automatically</p>
-          </div>
-          <Arrow />
-          <div className="rounded-3xl bg-[#06160C] p-5">
-            <p className="font-display text-lg font-bold">Gets instant access</p>
-            <div className="mt-4 flex flex-col gap-2">
-              {['Lesson 1 · Welcome', 'Lesson 2 · Light at home', 'Lesson 3 · Posing'].map(t => (
-                <p key={t} className="flex items-center justify-between rounded-xl bg-white px-3 py-2.5 text-[13px] text-[#00230F]">
-                  {t} <span className="rounded-full bg-[#F1F7E0] px-2 py-0.5 text-[11px] font-semibold text-[#305B43]">Unlocked</span>
-                </p>
-              ))}
+              <span className="rounded-full bg-[#D0EA50] px-3 py-1 text-[12px] font-semibold text-[#00230F]">Next lesson</span>
             </div>
           </div>
-          <Arrow />
-          <div className="rounded-3xl bg-[#D0EA50] p-5 text-[#00230F]">
-            <p className="font-display text-lg font-bold">Gets their login email</p>
-            <div className="mt-4 rounded-2xl bg-white p-4 text-[13px] shadow-sm">
-              <p className="text-[#8A938D]">Upbreed Learn · just now</p>
-              <p className="mt-2 font-semibold">You’re in: Phone Portraits 101</p>
-              <p className="mt-1 text-[#5E6B63]">Set your password and start watching. Your course is waiting.</p>
-            </div>
-          </div>
+        </div>
+        <div>
+          <p className="text-xs font-bold tracking-[0.25em] text-[#305B43] uppercase">For your students</p>
+          <h2 className="font-display mt-4 text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl">A real classroom, not a Drive link</h2>
+          <dl className="mt-8 grid gap-6 sm:grid-cols-2">
+            {gets.map(([t, d]) => (
+              <div key={t}>
+                <dt className="font-bold">{t}</dt>
+                <dd className="mt-1 text-[15px] text-[#3A3A3A]">{d}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
   );
 }
 
-function Arrow() {
-  return (
-    <span aria-hidden className="flex size-10 items-center justify-center self-center rounded-full bg-white text-[#00230F] max-md:mx-auto max-md:rotate-90">
-      →
-    </span>
-  );
-}
-
-/* ---------------------------------------------------------------- faq + final */
+/* ---------------------------------------------------------------- faq + closing */
 
 function Faq() {
   const qs: [string, string][] = [
-    ['Who can sell on Upbreed Create?', 'Anyone with something real to teach. Create a free account, set up your creator page and start building. Every course is reviewed before it goes on sale.'],
-    ['How much does it cost?', `Nothing to start. When a course sells, Upbreed keeps ${FEE}% to cover payments, video hosting and support, and you keep ${KEEP}%.`],
-    ['When do I get paid?', `Your share of each sale is held for ${HOLD_DAYS} days, in case of refunds, then paid to your bank account.`],
-    ['How long does the review take?', 'Usually a few days. If something needs changing, you get a clear note by email and in your studio.'],
-    ['Can buyers outside Nigeria pay?', 'Yes. Set a dollar price and buyers abroad can pay by card.'],
-    ['Is this the same as Upbreed Learn?', 'Upbreed Learn is our own catalogue of classes from invited instructors. Upbreed Create is open to every creator. Learners use one account for both.'],
+    ['Do I need to be famous or have a big following?', 'No. Plenty of good courses come from people with a few hundred followers who trust them. What matters is that you know your subject and explain it clearly.'],
+    ['What equipment do I need?', 'A recent phone, a quiet room and good light from a window will do. Clear sound matters more than a fancy camera.'],
+    ['How much does it cost?', `Nothing up front. When a course sells, Upbreed keeps ${FEE}% and you get ${KEEP}%.`],
+    ['When and how do I get paid?', `Each sale is held for ${HOLD_DAYS} days in case of a refund, then your share goes to your bank account.`],
+    ['Why do you review every course?', 'So students can trust what they buy here. We check that lessons play, sound is clear and the course delivers what the title promises. Most reviews take a few days.'],
+    ['How is this different from Upbreed Learn?', 'Upbreed Learn is our own catalogue, taught by instructors we invite. Upbreed Create is open to anyone with something to teach. Students use the same account on both.'],
   ];
   return (
-    <section className="mx-auto max-w-3xl px-5 pt-24">
-      <h2 className="font-display text-center text-4xl font-extrabold tracking-tight">Questions</h2>
-      <div className="mt-8 divide-y divide-[#E3E8E0] rounded-3xl bg-white px-6 ring-1 ring-[#E3E8E0]">
+    <section className="mx-auto grid max-w-6xl gap-10 px-5 pt-28 md:grid-cols-[1fr_1.5fr]">
+      <div>
+        <h2 className="font-display text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl">Good questions</h2>
+        <p className="mt-4 text-[#3A3A3A]">
+          Something else on your mind? Write to{' '}
+          <a href="mailto:hello@upbreedlearn.com" className="font-semibold underline decoration-[#D0EA50] decoration-2 underline-offset-4">
+            hello@upbreedlearn.com
+          </a>
+          .
+        </p>
+      </div>
+      <div className="border-t border-[#00230F]/12">
         {qs.map(([q, a]) => (
-          <details key={q} className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+          <details key={q} className="group border-b border-[#00230F]/12 py-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
               {q}
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F1F7E0] text-lg transition group-open:rotate-45">+</span>
+              <span className="text-2xl leading-none text-[#305B43] transition group-open:rotate-45">+</span>
             </summary>
-            <p className="mt-3 text-[#3A3A3A]">{a}</p>
+            <p className="mt-3 max-w-2xl text-[#3A3A3A]">{a}</p>
           </details>
         ))}
       </div>
@@ -526,18 +395,17 @@ function Faq() {
   );
 }
 
-function FinalCta() {
+function Closing() {
+  const href = useCreateHref();
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-24">
-      <div className="relative overflow-hidden rounded-[32px] bg-[#06160C] px-6 py-16 text-center text-white sm:py-20">
-        <Grain />
-        <Stripes className="right-[-140px] bottom-[-200px] w-[480px]" />
-        <div className="relative flex flex-col items-center">
-          <h2 className="font-display max-w-2xl text-4xl font-extrabold tracking-tight sm:text-6xl">Your first course starts today</h2>
-          <p className="mt-4 max-w-md text-white/65">Claim your page, upload your first lesson and send it for review when you&apos;re ready.</p>
-          <div className="mt-8 flex w-full justify-center">
-            <ClaimPage dark />
-          </div>
+    <section className="mx-auto max-w-6xl px-5 pt-28">
+      <div className="relative overflow-hidden rounded-[32px] bg-[#D0EA50] px-7 py-14 text-[#00230F] sm:px-14 sm:py-16">
+        <Stripes className="right-[-80px] bottom-[-160px] w-[420px]" color="#00230F" opacity={0.12} />
+        <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <h2 className="font-display max-w-xl text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl">Your first lesson could be live this week.</h2>
+          <Link href={href('/studio')} className="shrink-0 self-start rounded-full bg-[#00230F] px-7 py-3.5 font-semibold text-[#D0EA50] md:self-auto">
+            Open your studio
+          </Link>
         </div>
       </div>
     </section>
