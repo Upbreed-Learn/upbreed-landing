@@ -72,6 +72,13 @@ const About = (props: { id: string }) => {
     queryClient.invalidateQueries({ queryKey: queryKeys.courses.byId(id) });
   };
   const forSale = Boolean(details?.sale && !details.sale.owned && !details.canWatch && details.sale.prices.length);
+  // ?buy=1 (from the academy's buy buttons) opens checkout straight away; closing it clears the flag.
+  const [buyParam, setBuyParam] = useQueryState('buy');
+  const checkoutOpen = buying || Boolean(buyParam && forSale);
+  const setCheckoutOpen = (v: boolean) => {
+    setBuying(v);
+    if (!v && buyParam) void setBuyParam(null);
+  };
 
   // The API only sends a player link for lessons this person may watch.
   const choose = (lesson: Lesson) => {
@@ -177,7 +184,7 @@ const About = (props: { id: string }) => {
               </div>
 
               {forSale && details.sale && (
-                <BuyBox courseId={id} title={details.title} sale={details.sale} signedIn={!!token} open={buying} setOpen={setBuying} />
+                <BuyBox courseId={id} title={details.title} sale={details.sale} signedIn={!!token} open={checkoutOpen} setOpen={setCheckoutOpen} />
               )}
               {!!token && (
                 <div className="flex max-w-md flex-col gap-1.5">

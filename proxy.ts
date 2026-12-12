@@ -33,6 +33,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
 
+  // My downloads: sign in first, then come straight back.
+  if (pathname.startsWith('/student/downloads') && !readLoginCookie(request.cookies)) {
+    return NextResponse.redirect(new URL('/?auth=login&next=%2Fstudent%2Fdownloads', request.url));
+  }
+
   // Signed-in-only learner pages.
   if (
     pathname.startsWith('/student/settings') ||

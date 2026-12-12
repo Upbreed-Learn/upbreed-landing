@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
-import { CalendarDays, Headset, Info, LogOutIcon, Settings, ShieldAlert } from 'lucide-react';
+import { CalendarDays, Headset, Info, LogOutIcon, Settings, ShieldAlert, Download } from 'lucide-react';
 import CashOutline from '../jsx-icons/cash-outline';
 import { deleteToken } from '@/lib/actions';
 import { resetTokenCache } from '@/lib/https';
@@ -70,6 +70,15 @@ const MenuDropdown = (props: { children: React.ReactNode }) => {
           >
             My Sessions
             <CalendarDays className="text-white group-hover:text-black" />
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link
+            href="/student/downloads"
+            className="group flex w-full cursor-pointer items-center justify-end gap-3"
+          >
+            My downloads
+            <Download className="text-white group-hover:text-black" />
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

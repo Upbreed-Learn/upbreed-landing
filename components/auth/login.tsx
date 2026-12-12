@@ -82,6 +82,9 @@ const LoginDialog = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.token });
       // On the creator site, stay on the page you signed in from.
       if (site === 'create') return void setAuth(null);
+      // Sent here from a page that needs signing in (e.g. My downloads from an email): go back to it.
+      const next = new URLSearchParams(window.location.search).get('next');
+      if (next && next.startsWith('/') && !next.startsWith('//')) return router.push(next);
       // Members who have paid go to their dashboard; everyone else sees the welcome page with plans.
       https
         .get('/subscription/current')

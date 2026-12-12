@@ -135,6 +135,18 @@ const MobileNav = (props: { children: React.ReactNode }) => {
               token ? 'pb-11' : 'pb-48',
             )}
           >
+            <li>
+              <Link onClick={() => setOpen(false)} href="/store">
+                Store
+              </Link>
+            </li>
+            {token && (
+              <li>
+                <Link onClick={() => setOpen(false)} href="/student/downloads">
+                  My downloads
+                </Link>
+              </li>
+            )}
             {token && (
               <li>
                 <Link onClick={() => setOpen(false)} href="/student/sessions">

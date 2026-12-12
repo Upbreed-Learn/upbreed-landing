@@ -72,6 +72,12 @@ const Navbar = () => {
               >
                 Pricing
               </NavLink>
+              <NavLink
+                href={'/store'}
+                className={cn('hover:text-[#D0EA50]', (pathname.startsWith('/store') || pathname === '/academy') && 'text-[#D0EA50]')}
+              >
+                Store
+              </NavLink>
 
             </div>
             <div

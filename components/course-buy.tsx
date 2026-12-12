@@ -86,6 +86,7 @@ export function BuyBox(props: { courseId: string; title: string; sale: CourseSal
 function CheckoutDialog(props: { open: boolean; setOpen: (v: boolean) => void; courseId: string; title: string; price: SalePrice; signedIn: boolean }) {
   const { open, setOpen, courseId, title, price, signedIn } = props;
   const [, setAuth] = useQueryState('auth');
+  const [refTag] = useQueryState('ref');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -111,6 +112,7 @@ function CheckoutDialog(props: { open: boolean; setOpen: (v: boolean) => void; c
           currency: price.currency,
           ...(signedIn ? {} : { name: name.trim(), email: email.trim() }),
           ...(applied ? { code: applied.code } : {}),
+          ...(refTag ? { ref: refTag } : {}),
         })
         .then(r => r.data.data as { authorizationUrl: string }),
     onSuccess: d => {
