@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
+import { SiteContext } from '@/components/create/chrome';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { storeToken } from '@/lib/actions';
 import { resetTokenCache } from '@/lib/https';
@@ -8,6 +9,7 @@ import { resetTokenCache } from '@/lib/https';
 export default function AuthCallback() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { site, base } = useContext(SiteContext);
 
   const handleCallback = async () => {
     const token = searchParams.get('token');
@@ -22,7 +24,7 @@ export default function AuthCallback() {
       localStorage.setItem('userEmail', email || '');
 
       // Redirect to dashboard
-      router.replace('/student');
+      router.replace(site === 'create' ? `${base}/studio` : '/student');
     } else {
       // Handle authentication failure
       router.replace('/login?error=auth_failed');

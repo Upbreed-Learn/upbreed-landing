@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readLoginCookie } from './lib/login-cookie';
 
 /** create.upbreedlearn.com: the creator marketplace. Its pages live under /create in this app. */
 const isCreateHost = (host: string | null) => !!host && /^create\./i.test(host);
@@ -17,6 +18,8 @@ export function proxy(request: NextRequest) {
     }
     headers.set('x-site', 'create');
     headers.set('x-site-base', '');
+    // Google sign-in comes back here; it's the same page on both sites.
+    if (pathname === '/auth/callback') return NextResponse.next({ request: { headers } });
     const url = request.nextUrl.clone();
     url.pathname = `/create${pathname === '/' ? '' : pathname}`;
     url.search = search;
@@ -36,7 +39,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith('/student/sessions') ||
     pathname === '/student/courses'
   ) {
-    if (!request.cookies.get('rf')) return NextResponse.redirect(new URL('/', request.url));
+    if (!readLoginCookie(request.cookies)) return NextResponse.redirect(new URL('/', request.url));
   }
 
   headers.set('x-site', 'main');

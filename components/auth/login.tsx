@@ -17,7 +17,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { useForm } from '@tanstack/react-form';
 import { useQueryState } from 'nuqs';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { SiteContext } from '@/components/create/chrome';
 import z from 'zod';
 import 'react-phone-input-2/lib/style.css';
 import { Eye, EyeOff, LoaderPinwheelIcon } from 'lucide-react';
@@ -50,6 +51,7 @@ const formSchema = z.object({
 
 const LoginDialog = () => {
   const [auth, setAuth] = useQueryState('auth');
+  const { site } = useContext(SiteContext);
   const [viewPassword, setViewPassword] = useState(false);
   const { data: deviceFingerprint } = useDeviceFingerprint();
   const router = useRouter();
@@ -78,6 +80,8 @@ const LoginDialog = () => {
     },
     onSuccessCallback: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.token });
+      // On the creator site, stay on the page you signed in from.
+      if (site === 'create') return void setAuth(null);
       // Members who have paid go to their dashboard; everyone else sees the welcome page with plans.
       https
         .get('/subscription/current')

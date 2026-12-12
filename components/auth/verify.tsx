@@ -28,6 +28,8 @@ import { useUserEmailStore } from '@/store/useUserEmailStore';
 import { useForm } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { LoaderPinwheelIcon } from 'lucide-react';
+import { useContext } from 'react';
+import { SiteContext } from '@/components/create/chrome';
 import { useRouter } from 'next/navigation';
 import { useQueryState } from 'nuqs';
 import z from 'zod';
@@ -44,6 +46,7 @@ const VerifyDialog = (props: {
   timerRunning: boolean;
 }) => {
   const [auth, setAuth] = useQueryState('auth');
+  const { site } = useContext(SiteContext);
   const { userEmail } = useUserEmailStore();
   const { onStartTimer, formattedTime, timerRunning } = props;
   const { data: deviceFingerprint } = useDeviceFingerprint();
@@ -75,7 +78,7 @@ const VerifyDialog = (props: {
       form.reset();
       queryClient.invalidateQueries({ queryKey: queryKeys.token });
       setAuth(null);
-      router.push('/student/home');
+      if (site !== 'create') router.push('/student/home');
     },
   });
 
