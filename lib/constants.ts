@@ -133,6 +133,9 @@ export interface CourseDetailsData extends Omit<CourseData, 'categories'> {
   canWatch?: boolean;
   /** Set for courses sold on their own. */
   sale?: CourseSale | null;
+  /** Marketplace courses (create.upbreedlearn.com): who made it. */
+  creator?: { displayName: string; slug: string; avatarUrl: string | null; bio: string | null } | null;
+  channel?: 'CURATED' | 'MARKET';
   categories: Omit<
     Category['category'][],
     'createdAt' | 'updatedAt' | 'deletedAt'

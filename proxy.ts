@@ -1,31 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+/** create.upbreedlearn.com: the creator marketplace. Its pages live under /create in this app. */
+const isCreateHost = (host: string | null) => !!host && /^create\./i.test(host);
 
-  // Check if the request is for protected routes
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const host = request.headers.get('host');
+  const headers = new Headers(request.headers);
+
+  if (isCreateHost(host)) {
+    // Canonical addresses have no /create prefix on the creator site.
+    if (pathname === '/create' || pathname.startsWith('/create/')) {
+      const url = request.nextUrl.clone();
+      url.pathname = pathname.slice('/create'.length) || '/';
+      return NextResponse.redirect(url, 308);
+    }
+    headers.set('x-site', 'create');
+    headers.set('x-site-base', '');
+    const url = request.nextUrl.clone();
+    url.pathname = `/create${pathname === '/' ? '' : pathname}`;
+    url.search = search;
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
+
+  // Preview of the creator site on the main domain: /create/...
+  if (pathname === '/create' || pathname.startsWith('/create/')) {
+    headers.set('x-site', 'create');
+    headers.set('x-site-base', '/create');
+    return NextResponse.next({ request: { headers } });
+  }
+
+  // Signed-in-only learner pages.
   if (
     pathname.startsWith('/student/settings') ||
     pathname.startsWith('/student/sessions') ||
     pathname === '/student/courses'
   ) {
-    // Check if authentication cookie is present
-    const authCookie = request.cookies.get('rf');
-
-    if (!authCookie) {
-      // Redirect to home page if cookie is not present
-      return NextResponse.redirect(new URL('/', request.url));
-    }
+    if (!request.cookies.get('rf')) return NextResponse.redirect(new URL('/', request.url));
   }
 
-  return NextResponse.next();
+  headers.set('x-site', 'main');
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
-  matcher: [
-    '/student/settings',
-    '/student/courses',
-    '/student/settings/:path*',
-    '/student/sessions',
-  ],
+  // Everything except Next's own files and static assets (anything with a file extension).
+  matcher: ['/((?!_next/|api/|.*\\.[a-zA-Z0-9]+$).*)'],
 };
