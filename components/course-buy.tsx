@@ -160,10 +160,10 @@ function CheckoutDialog(props: { open: boolean; setOpen: (v: boolean) => void; c
           </div>
           <Button className="w-full" disabled={!ready || pay.isPending} onClick={() => pay.mutate()}>
             {pay.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Lock className="size-4" />}
-            Pay {formatPrice(total, price.currency)} with Paystack
+            Pay {formatPrice(total, price.currency)} securely
           </Button>
           <p className="text-center text-[11px] text-[#8A8A8A]">
-            {price.currency === 'NGN' ? 'Card or bank transfer, in naira.' : 'Card, in US dollars.'} You&apos;ll go to Paystack&apos;s secure page to pay.
+            {price.currency === 'NGN' ? 'Card or bank transfer, in naira.' : 'Card, in US dollars.'} You&apos;ll go to a secure payment page to pay.
           </p>
         </div>
       </DialogContent>
